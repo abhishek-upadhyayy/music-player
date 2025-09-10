@@ -1,0 +1,182 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task 4 - Music Player</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      margin: 0;
+    }
+    .player {
+      background: #fff;
+      padding: 20px;
+      border-radius: 20px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      text-align: center;
+      width: 320px;
+    }
+    .player h2 {
+      margin: 0;
+      font-size: 20px;
+      color: #333;
+    }
+    .artist {
+      font-size: 14px;
+      color: #777;
+      margin-bottom: 10px;
+    }
+    .controls button {
+      margin: 10px;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 50%;
+      background: #667eea;
+      color: white;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    .controls button:hover {
+      background: #764ba2;
+    }
+    .progress-container {
+      background: #ddd;
+      border-radius: 5px;
+      cursor: pointer;
+      margin: 15px 0;
+      height: 6px;
+      width: 100%;
+    }
+    .progress {
+      background: #667eea;
+      height: 6px;
+      border-radius: 5px;
+      width: 0%;
+    }
+    .time {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #555;
+    }
+    .volume {
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="player">
+    <h2 id="title">Song Title</h2>
+    <div class="artist" id="artist">Artist Name</div>
+    <audio id="audio"></audio><div class="progress-container" id="progress-container">
+  <div class="progress" id="progress"></div>
+</div>
+<div class="time">
+  <span id="current-time">0:00</span>
+  <span id="duration">0:00</span>
+</div>
+
+<div class="controls">
+  <button id="prev">⏮</button>
+  <button id="play">▶</button>
+  <button id="next">⏭</button>
+</div>
+
+<div class="volume">
+  <input type="range" id="volume" min="0" max="1" step="0.01" value="0.7">
+</div>
+
+  </div>  <script>
+    const songs = [
+      { title: "Song One", artist: "Artist A", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" },
+      { title: "Song Two", artist: "Artist B", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" },
+      { title: "Song Three", artist: "Artist C", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3" }
+    ];
+
+    const audio = document.getElementById("audio");
+    const title = document.getElementById("title");
+    const artist = document.getElementById("artist");
+    const playBtn = document.getElementById("play");
+    const prevBtn = document.getElementById("prev");
+    const nextBtn = document.getElementById("next");
+    const progress = document.getElementById("progress");
+    const progressContainer = document.getElementById("progress-container");
+    const currentTimeEl = document.getElementById("current-time");
+    const durationEl = document.getElementById("duration");
+    const volumeControl = document.getElementById("volume");
+
+    let songIndex = 0;
+    let isPlaying = false;
+
+    function loadSong(song) {
+      title.textContent = song.title;
+      artist.textContent = song.artist;
+      audio.src = song.src;
+    }
+
+    function playSong() {
+      isPlaying = true;
+      playBtn.textContent = "⏸";
+      audio.play();
+    }
+
+    function pauseSong() {
+      isPlaying = false;
+      playBtn.textContent = "▶";
+      audio.pause();
+    }
+
+    function prevSong() {
+      songIndex = (songIndex - 1 + songs.length) % songs.length;
+      loadSong(songs[songIndex]);
+      playSong();
+    }
+
+    function nextSong() {
+      songIndex = (songIndex + 1) % songs.length;
+      loadSong(songs[songIndex]);
+      playSong();
+    }
+
+    function updateProgress(e) {
+      if (audio.duration) {
+        const { duration, currentTime } = audio;
+        const percent = (currentTime / duration) * 100;
+        progress.style.width = ${percent}%;
+
+        const mins = Math.floor(currentTime / 60);
+        const secs = Math.floor(currentTime % 60).toString().padStart(2, '0');
+        currentTimeEl.textContent = ${mins}:${secs};
+
+        const dMins = Math.floor(duration / 60);
+        const dSecs = Math.floor(duration % 60).toString().padStart(2, '0');
+        durationEl.textContent = ${dMins}:${dSecs};
+      }
+    }
+
+    function setProgress(e) {
+      const width = this.clientWidth;
+      const clickX = e.offsetX;
+      const duration = audio.duration;
+      audio.currentTime = (clickX / width) * duration;
+    }
+
+    volumeControl.addEventListener("input", () => {
+      audio.volume = volumeControl.value;
+    });
+
+    playBtn.addEventListener("click", () => (isPlaying ? pauseSong() : playSong()));
+    prevBtn.addEventListener("click", prevSong);
+    nextBtn.addEventListener("click", nextSong);
+    audio.addEventListener("timeupdate", updateProgress);
+    progressContainer.addEventListener("click", setProgress);
+    audio.addEventListener("ended", nextSong);
+
+    loadSong(songs[songIndex]);
+  </script></body>
+</html>
